@@ -77,6 +77,21 @@ jobs:
         run: go build -o dist/${{ env.NAME }}-darwin-arm64 cmd/${{ env.NAME }}/main.go
 
       # ------------------------
+      # Checksums
+      # ------------------------
+      - name: Generate checksums
+        shell: bash
+        run: |
+          for f in dist/${{ env.NAME }}-windows-amd64.exe dist/${{ env.NAME }}-darwin-amd64 dist/${{ env.NAME }}-darwin-arm64 dist/${{ env.NAME }}-setup.exe *.deb; do
+            [ -f "$f" ] || continue
+            sha256sum "$f" > "${f}.sha256sum"
+            sha512sum "$f" > "${f}.sha512sum"
+            md5sum "$f" > "${f}.md5sum"
+          done
+          echo "Generated checksum files:"
+          ls -la dist/*.sha256sum dist/*.sha512sum dist/*.md5sum *.deb.sha256sum *.deb.sha512sum *.deb.md5sum 2>/dev/null || true
+
+      # ------------------------
       # Debug (IMPORTANT)
       # ------------------------
       - name: Debug dist contents
@@ -94,5 +109,20 @@ jobs:
             dist/${{ env.NAME }}-darwin-arm64
             dist/${{ env.NAME }}-setup.exe
             *.deb
+            dist/${{ env.NAME }}-windows-amd64.exe.sha256sum
+            dist/${{ env.NAME }}-windows-amd64.exe.sha512sum
+            dist/${{ env.NAME }}-windows-amd64.exe.md5sum
+            dist/${{ env.NAME }}-darwin-amd64.sha256sum
+            dist/${{ env.NAME }}-darwin-amd64.sha512sum
+            dist/${{ env.NAME }}-darwin-amd64.md5sum
+            dist/${{ env.NAME }}-darwin-arm64.sha256sum
+            dist/${{ env.NAME }}-darwin-arm64.sha512sum
+            dist/${{ env.NAME }}-darwin-arm64.md5sum
+            dist/${{ env.NAME }}-setup.exe.sha256sum
+            dist/${{ env.NAME }}-setup.exe.sha512sum
+            dist/${{ env.NAME }}-setup.exe.md5sum
+            *.deb.sha256sum
+            *.deb.sha512sum
+            *.deb.md5sum
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
